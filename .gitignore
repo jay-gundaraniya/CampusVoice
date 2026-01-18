@@ -1,6 +1,39 @@
+<<<<<<< HEAD
 # ================================
 # Flutter
 # ================================
+=======
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+android/app/google-services.json
+
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+#.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+>>>>>>> dd6079fd39aed5afca22801a9584011f4d15b7c4
 .dart_tool/
 .packages
 .pub-cache/
