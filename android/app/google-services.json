@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "593599616574",
+    "project_id": "campusvoice-3d47b",
+    "storage_bucket": "campusvoice-3d47b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:593599616574:android:c0cb4029566faa821fe36f",
+        "android_client_info": {
+          "package_name": "com.example.campusvoice"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "593599616574-hmulitbbe7440769jsk7be2n92r8natm.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD7FZHUf0DLaESIkUcf0M4EFaGOijtvM90"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "593599616574-hmulitbbe7440769jsk7be2n92r8natm.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

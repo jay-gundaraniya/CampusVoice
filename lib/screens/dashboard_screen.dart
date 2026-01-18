@@ -1,17 +1,64 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'login_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
+
+  // 🔹 LOGOUT CONFIRMATION DIALOG
+  void _showLogoutDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Logout'),
+        content: const Text('Are you sure you want to logout?'),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context); // Close dialog
+            },
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              // 🔐 CLEAR SESSION
+              final prefs = await SharedPreferences.getInstance();
+              await prefs.clear();
+
+              // 🔐 FIREBASE LOGOUT
+              await FirebaseAuth.instance.signOut();
+
+              // 🔁 NAVIGATE TO LOGIN & CLEAR STACK
+              Navigator.pushAndRemoveUntil(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const LoginScreen(),
+                ),
+                (route) => false,
+              );
+            },
+            child: const Text('Logout'),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FB),
 
-      // 🔹 TOP APP BAR
+      // 🔹 APP BAR WITH LOGOUT ICON
       appBar: AppBar(
-        elevation: 0,
+        automaticallyImplyLeading: false,
         backgroundColor: Colors.white,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.logout, color: Colors.red),
+          onPressed: () => _showLogoutDialog(context),
+        ),
         title: const Text(
           'CampusVoice',
           style: TextStyle(
@@ -19,85 +66,30 @@ class DashboardScreen extends StatelessWidget {
             fontWeight: FontWeight.bold,
           ),
         ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.add, color: Colors.blue),
-            onPressed: () {},
-          ),
-          IconButton(
-            icon: const Icon(Icons.person_outline, color: Colors.black),
-            onPressed: () {},
-          ),
-        ],
+        centerTitle: true,
       ),
 
+      // 🔹 DASHBOARD CONTENT
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-
-            // 🔹 SEARCH BAR
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.grey.shade300),
-              ),
-              child: const TextField(
-                decoration: InputDecoration(
-                  icon: Icon(Icons.search),
-                  hintText: 'Search posts...',
-                  border: InputBorder.none,
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            // 🔹 CATEGORY FILTERS
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  _categoryChip('All', true),
-                  _categoryChip('Study Tips', false),
-                  _categoryChip('Career', false),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            // 🔹 POST CARD 1
             _postCard(
-              imageUrl:
-                  'https://images.unsplash.com/photo-1524995997946-a1c2e315a42f',
               category: 'Study Tips',
-              title: 'Effective Study Techniques for Final Exams',
-              description:
-                  'Discover proven strategies to maximize your study time and improve retention...',
-              author: 'Jessica Williams',
-              readTime: '5 min read',
-              likes: '142',
-              comments: '28',
+              title: 'Effective Study Techniques for Exams',
+              author: 'Very Long Author Name That Will Overflow',
+              readTime: '5 min',
+              likes: '120',
+              comments: '24',
             ),
-
             const SizedBox(height: 20),
-
-            // 🔹 POST CARD 2
             _postCard(
-              imageUrl:
-                  'https://images.unsplash.com/photo-1523580846011-d3a5bc25702b',
               category: 'Campus Life',
-              title: 'How Group Study Improves Learning',
-              description:
-                  'Group discussions help students understand topics better and gain new perspectives...',
+              title: 'Why Group Study Is Important',
               author: 'Alex Brown',
-              readTime: '4 min read',
-              likes: '98',
-              comments: '19',
+              readTime: '4 min',
+              likes: '89',
+              comments: '15',
             ),
           ],
         ),
@@ -105,27 +97,10 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
-  // 🔹 CATEGORY CHIP WIDGET
-  static Widget _categoryChip(String text, bool selected) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 10),
-      child: Chip(
-        label: Text(text),
-        backgroundColor:
-            selected ? Colors.blue : Colors.grey.shade200,
-        labelStyle: TextStyle(
-          color: selected ? Colors.white : Colors.black,
-        ),
-      ),
-    );
-  }
-
   // 🔹 POST CARD WIDGET
   static Widget _postCard({
-    required String imageUrl,
     required String category,
     required String title,
-    required String description,
     required String author,
     required String readTime,
     required String likes,
@@ -136,102 +111,66 @@ class DashboardScreen extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-
-          // IMAGE
-          ClipRRect(
-            borderRadius:
-                const BorderRadius.vertical(top: Radius.circular(16)),
-            child: Image.network(
-              imageUrl,
-              height: 180,
-              width: double.infinity,
-              fit: BoxFit.cover,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Category Tag
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              decoration: BoxDecoration(
+                color: Colors.blue.shade50,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                category,
+                style: const TextStyle(color: Colors.blue),
+              ),
             ),
-          ),
 
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            const SizedBox(height: 10),
+
+            // Title
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
+            // Footer (ellipsis handled)
+            Row(
               children: [
-
-                // CATEGORY TAG
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: Colors.blue.shade50,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
+                const Icon(Icons.person_outline, size: 16),
+                const SizedBox(width: 4),
+                Expanded(
                   child: Text(
-                    category,
-                    style: const TextStyle(color: Colors.blue),
+                    author,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 13),
                   ),
                 ),
-
-                const SizedBox(height: 10),
-
-                // TITLE
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-
-                const SizedBox(height: 8),
-
-                // DESCRIPTION
-                Text(
-                  description,
-                  style: TextStyle(color: Colors.grey.shade700),
-                ),
-
-                const SizedBox(height: 16),
-
-                // FOOTER
-                Row(
-                  children: [
-                    const Icon(Icons.person_outline, size: 16),
-                    const SizedBox(width: 4),
-
-                    // ✅ FIXED AUTHOR NAME WITH ELLIPSIS
-                    Expanded(
-                      child: Text(
-                        author,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 13),
-                      ),
-                    ),
-
-                    const SizedBox(width: 8),
-
-                    const Icon(Icons.access_time, size: 16),
-                    const SizedBox(width: 4),
-                    Text(readTime, style: const TextStyle(fontSize: 13)),
-
-                    const SizedBox(width: 10),
-
-                    const Icon(Icons.favorite_border, size: 16),
-                    const SizedBox(width: 4),
-                    Text(likes, style: const TextStyle(fontSize: 13)),
-
-                    const SizedBox(width: 10),
-
-                    const Icon(Icons.comment_outlined, size: 16),
-                    const SizedBox(width: 4),
-                    Text(comments, style: const TextStyle(fontSize: 13)),
-                  ],
-                ),
+                const SizedBox(width: 8),
+                const Icon(Icons.access_time, size: 16),
+                const SizedBox(width: 4),
+                Text(readTime, style: const TextStyle(fontSize: 13)),
+                const SizedBox(width: 10),
+                const Icon(Icons.favorite_border, size: 16),
+                const SizedBox(width: 4),
+                Text(likes, style: const TextStyle(fontSize: 13)),
+                const SizedBox(width: 10),
+                const Icon(Icons.comment_outlined, size: 16),
+                const SizedBox(width: 4),
+                Text(comments, style: const TextStyle(fontSize: 13)),
               ],
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
