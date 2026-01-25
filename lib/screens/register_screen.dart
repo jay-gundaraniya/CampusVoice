@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'login_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -10,59 +11,54 @@ class RegisterScreen extends StatefulWidget {
 }
 
 class _RegisterScreenState extends State<RegisterScreen> {
-  final FirebaseAuth _auth = FirebaseAuth.instance;
-
-  final TextEditingController nameController = TextEditingController();
-  final TextEditingController emailController = TextEditingController();
-  final TextEditingController passwordController = TextEditingController();
-  final TextEditingController confirmPasswordController =
-      TextEditingController();
+  final nameController = TextEditingController();
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+  final confirmPasswordController = TextEditingController();
 
   bool isLoading = false;
 
-  void registerUser() async {
-    final name = nameController.text.trim();
-    final email = emailController.text.trim();
-    final password = passwordController.text.trim();
-    final confirmPassword = confirmPasswordController.text.trim();
-
-    if (name.isEmpty ||
-        email.isEmpty ||
-        password.isEmpty ||
-        confirmPassword.isEmpty) {
-      showError("All fields are required");
+  Future<void> registerUser() async {
+    if (nameController.text.trim().isEmpty ||
+        emailController.text.trim().isEmpty ||
+        passwordController.text.trim().isEmpty) {
+      showError('All fields are required');
       return;
     }
 
-    if (!email.contains('@')) {
-      showError("Enter a valid email address");
-      return;
-    }
-
-    if (password.length < 6) {
-      showError("Password must be at least 6 characters");
-      return;
-    }
-
-    if (password != confirmPassword) {
-      showError("Passwords do not match");
+    if (passwordController.text != confirmPasswordController.text) {
+      showError('Passwords do not match');
       return;
     }
 
     setState(() => isLoading = true);
 
     try {
-      await _auth.createUserWithEmailAndPassword(
-        email: email,
-        password: password,
+      final userCredential =
+          await FirebaseAuth.instance.createUserWithEmailAndPassword(
+        email: emailController.text.trim(),
+        password: passwordController.text.trim(),
       );
+
+      final user = userCredential.user!;
+
+      // 🔥 SAVE USER PROFILE
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .set({
+        'name': nameController.text.trim(),
+        'email': user.email,
+      }, SetOptions(merge: true));
+
+
 
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (_) => const LoginScreen()),
       );
     } on FirebaseAuthException catch (e) {
-      showError(e.message ?? "Registration failed");
+      showError(e.message ?? 'Registration failed');
     } finally {
       setState(() => isLoading = false);
     }
@@ -80,93 +76,57 @@ class _RegisterScreenState extends State<RegisterScreen> {
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // 🔹 Smaller top space
-              const Spacer(flex: 2),
-
-              // Logo
-              const Icon(
-                Icons.school,
-                size: 70,
-                color: Colors.indigo,
-              ),
-
-              const SizedBox(height: 16),
-
+              const Icon(Icons.school, size: 70, color: Colors.indigo),
+              const SizedBox(height: 20),
               const Text(
                 'Create Account',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
               ),
+              const SizedBox(height: 30),
 
-              const SizedBox(height: 24),
-
-              // Full Name
               TextField(
                 controller: nameController,
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   labelText: 'Full Name',
-                  prefixIcon: const Icon(Icons.person),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+                  prefixIcon: Icon(Icons.person),
                 ),
               ),
+              const SizedBox(height: 15),
 
-              const SizedBox(height: 16),
-
-              // Email
               TextField(
                 controller: emailController,
-                keyboardType: TextInputType.emailAddress,
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   labelText: 'Email',
-                  prefixIcon: const Icon(Icons.email),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+                  prefixIcon: Icon(Icons.email),
                 ),
               ),
+              const SizedBox(height: 15),
 
-              const SizedBox(height: 16),
-
-              // Password
               TextField(
                 controller: passwordController,
                 obscureText: true,
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   labelText: 'Password',
-                  prefixIcon: const Icon(Icons.lock),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+                  prefixIcon: Icon(Icons.lock),
                 ),
               ),
+              const SizedBox(height: 15),
 
-              const SizedBox(height: 16),
-
-              // Confirm Password
               TextField(
                 controller: confirmPasswordController,
                 obscureText: true,
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   labelText: 'Confirm Password',
-                  prefixIcon: const Icon(Icons.lock_outline),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+                  prefixIcon: Icon(Icons.lock_outline),
                 ),
               ),
+              const SizedBox(height: 25),
 
-              const SizedBox(height: 24),
-
-              // Register Button
               SizedBox(
                 width: double.infinity,
-                height: 48,
+                height: 45,
                 child: ElevatedButton(
                   onPressed: isLoading ? null : registerUser,
                   child: isLoading
@@ -174,30 +134,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       : const Text('Register'),
                 ),
               ),
-
-              const SizedBox(height: 16),
-
-              // Already have account
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Text("Already have an account?"),
-                  TextButton(
-                    onPressed: () {
-                      Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const LoginScreen(),
-                        ),
-                      );
-                    },
-                    child: const Text('Login'),
-                  ),
-                ],
-              ),
-
-              // 🔹 Smaller bottom space
-              const Spacer(flex: 3),
             ],
           ),
         ),
