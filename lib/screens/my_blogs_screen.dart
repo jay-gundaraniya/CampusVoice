@@ -3,6 +3,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../services/blog_service.dart';
 import 'edit_blog_screen.dart';
+import 'create_blog_screen.dart';
+
 
 class MyBlogsScreen extends StatelessWidget {
   const MyBlogsScreen({super.key});
@@ -123,6 +125,17 @@ class MyBlogsScreen extends StatelessWidget {
             }).toList(),
           );
         },
+      ),
+
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const CreateBlogScreen()),
+          );
+        },
+        backgroundColor: Colors.indigo,
+        child: const Icon(Icons.add, color: Colors.white),
       ),
     );
   }
