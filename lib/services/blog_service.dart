@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../utils/profanity_checker.dart';
 
 class BlogService {
   final CollectionReference blogs =
@@ -45,5 +46,31 @@ class BlogService {
   // DELETE
   Future<void> deleteBlog(String id) async {
     await blogs.doc(id).delete();
+  }
+
+  // COMMENTS
+  Future<void> addComment(String blogId, String userId, String userName, String comment) async {
+    if (ProfanityChecker.containsAbuse(comment)) {
+      throw Exception('Inappropriate content detected. Comment blocked.');
+    }
+    await blogs.doc(blogId).collection('comments').add({
+      'userId': userId,
+      'userName': userName,
+      'comment': comment,
+      'createdAt': Timestamp.now(),
+    });
+  }
+
+  Stream<QuerySnapshot> getComments(String blogId) {
+    return blogs
+        .doc(blogId)
+        .collection('comments')
+        .orderBy('createdAt', descending: true)
+        .snapshots();
+  }
+
+  // DELETE COMMENT
+  Future<void> deleteComment(String blogId, String commentId) async {
+    await blogs.doc(blogId).collection('comments').doc(commentId).delete();
   }
 }
