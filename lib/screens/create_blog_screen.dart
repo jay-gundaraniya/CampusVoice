@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../services/blog_service.dart';
+import '../services/notification_service.dart';
 
 class CreateBlogScreen extends StatefulWidget {
   const CreateBlogScreen({super.key});
@@ -58,6 +59,11 @@ class _CreateBlogScreenState extends State<CreateBlogScreen> {
       content: contentController.text.trim(),
       userId: user.uid,
       authorName: authorName,
+    );
+
+    await NotificationService.showNotification(
+      title: 'CampusVoice',
+      body: 'Your blog has been published successfully',
     );
 
     setState(() => isLoading = false);
