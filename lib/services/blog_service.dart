@@ -12,6 +12,7 @@ class BlogService {
     required String content,
     required String userId,
     required String authorName,
+    String? imageUrl,
   }) async {
     await blogs.add({
       'title': title,
@@ -19,6 +20,7 @@ class BlogService {
       'content': content,
       'userId': userId,
       'authorName': authorName,
+      'imageUrl': imageUrl ?? '',
       'createdAt': Timestamp.now(),
     });
   }

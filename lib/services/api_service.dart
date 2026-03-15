@@ -9,7 +9,6 @@ class ApiService {
         headers: {
           'Accept': 'application/json',
           'Content-Type': 'application/json',
-          // A User-Agent is added to bypass potential strict network or firewall 403 errors
           'User-Agent': 'PostmanRuntime/7.36.1', 
         },
       );
